@@ -55,9 +55,6 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     }
 }
 
-// STUB — remove when Task 10 is complete
-struct SettingsView: View { var body: some View { EmptyView() } }
-
 // MARK: - Settings Window
 
 final class SettingsWindowController: NSWindowController {
