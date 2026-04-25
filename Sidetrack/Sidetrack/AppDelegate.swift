@@ -55,8 +55,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     }
 }
 
-// STUBS — remove when Tasks 8 and 10 are complete
-struct PopoverView: View { var body: some View { EmptyView() } }
+// STUB — remove when Task 10 is complete
 struct SettingsView: View { var body: some View { EmptyView() } }
 
 // MARK: - Settings Window
