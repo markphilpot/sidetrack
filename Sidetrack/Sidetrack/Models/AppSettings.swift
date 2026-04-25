@@ -52,7 +52,7 @@ final class AppSettings {
 
     // Starts security-scoped access for the stored custom folder (call at launch)
     func startAccessingDownloadFolder() {
-        downloadFolder.startAccessingSecurityScopedResource()
+        _ = downloadFolder.startAccessingSecurityScopedResource()
     }
 
     func stopAccessingDownloadFolder() {

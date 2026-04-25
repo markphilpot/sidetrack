@@ -1,6 +1,6 @@
 import Foundation
 
-enum DownloadStatus: Codable {
+enum DownloadStatus: Codable, Equatable {
     case queued
     case downloading
     case done

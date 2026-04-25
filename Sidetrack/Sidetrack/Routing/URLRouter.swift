@@ -66,11 +66,7 @@ enum URLRouter {
     }
 }
 
-// STUBS — remove when Tasks 4 and 9 are complete
-final class DownloadManager {
-    static let shared = DownloadManager()
-    func startDownload(url: URL) {}
-}
+// STUB — remove when Task 9 is complete
 enum BrowserWindowController {
     static func open(_ url: URL) {}
 }
