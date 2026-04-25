@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct SidetrackApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
     var body: some Scene {
         Settings { EmptyView() }
     }
