@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /Users/mphilpot/projects/github.com/markphilpot/system-menu-browser log --oneline -10)",
+      "Bash(/Users/mphilpot/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh *)"
+    ]
+  }
+}

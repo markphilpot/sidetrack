@@ -54,8 +54,8 @@ SidetrackTests/
   - Fill in:
     - Product Name: `Sidetrack`
     - Team: *(your Apple Developer team)*
-    - Organization Identifier: `com.markphilpot` *(or your own)*
-    - Bundle Identifier: auto-fills as `com.markphilpot.Sidetrack`
+    - Organization Identifier: `com.daedafusion` *(or your own)*
+    - Bundle Identifier: auto-fills as `com.daedafusion.Sidetrack`
     - Interface: **SwiftUI**
     - Language: **Swift**
     - Uncheck **Use Core Data**
@@ -83,11 +83,11 @@ SidetrackTests/
 
   - Still on the **Info** tab, scroll down to **URL Types**
   - Click **+** to add a URL Type entry:
-    - Identifier: `com.markphilpot.Sidetrack`
+    - Identifier: `com.daedafusion.Sidetrack`
     - URL Schemes: `http`
     - Role: **Viewer**
   - Click **+** again to add a second entry:
-    - Identifier: `com.markphilpot.Sidetrack`
+    - Identifier: `com.daedafusion.Sidetrack`
     - URL Schemes: `https`
     - Role: **Viewer**
 
