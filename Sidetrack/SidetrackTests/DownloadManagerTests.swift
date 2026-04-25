@@ -3,8 +3,12 @@ import XCTest
 
 final class DownloadManagerTests: XCTestCase {
 
+    private func freshManager() -> DownloadManager {
+        DownloadManager(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+    }
+
     func test_startDownload_addsItemToList() {
-        let manager = DownloadManager()
+        let manager = freshManager()
         let url = URL(string: "https://example.com/photo.jpg")!
         manager.startDownload(url: url)
         XCTAssertEqual(manager.items.count, 1)
@@ -14,7 +18,7 @@ final class DownloadManagerTests: XCTestCase {
     }
 
     func test_startDownload_insertsAtFront() {
-        let manager = DownloadManager()
+        let manager = freshManager()
         manager.startDownload(url: URL(string: "https://example.com/a.jpg")!)
         manager.startDownload(url: URL(string: "https://example.com/b.jpg")!)
         XCTAssertEqual(manager.items[0].filename, "b.jpg")
@@ -22,7 +26,7 @@ final class DownloadManagerTests: XCTestCase {
     }
 
     func test_historyPruning_capsAt50() {
-        let manager = DownloadManager()
+        let manager = freshManager()
         // Insert 50 completed items newest-first (matching startDownload ordering)
         for i in 0..<50 {
             var item = DownloadItem(url: URL(string: "https://example.com/\(i).jpg")!, filename: "\(i).jpg")
@@ -41,7 +45,7 @@ final class DownloadManagerTests: XCTestCase {
     }
 
     func test_taskIdentifier_tracksItem() {
-        let manager = DownloadManager()
+        let manager = freshManager()
         let url = URL(string: "https://example.com/photo.jpg")!
         manager.startDownload(url: url)
         let id = manager.items[0].id

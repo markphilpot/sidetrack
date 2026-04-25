@@ -11,11 +11,13 @@ final class DownloadManager {
     @ObservationIgnored private var session: URLSession!
     @ObservationIgnored private let delegate: DownloadSessionDelegate
     @ObservationIgnored private var taskMap: [Int: UUID] = [:]
+    @ObservationIgnored private let defaults: UserDefaults
 
     private static let historyKey = "downloadHistory"
     private static let maxHistory = 50
 
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         delegate = DownloadSessionDelegate()
         let config = URLSessionConfiguration.default
         session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
@@ -113,12 +115,12 @@ final class DownloadManager {
         pruneHistory()
         let completed = items.filter { $0.status == .done || $0.status == .failed }
         if let data = try? JSONEncoder().encode(completed) {
-            UserDefaults.standard.set(data, forKey: Self.historyKey)
+            defaults.set(data, forKey: Self.historyKey)
         }
     }
 
     private func loadHistory() {
-        guard let data = UserDefaults.standard.data(forKey: Self.historyKey),
+        guard let data = defaults.data(forKey: Self.historyKey),
               let history = try? JSONDecoder().decode([DownloadItem].self, from: data) else { return }
         items = history
     }
