@@ -18,6 +18,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Set up menu bar icon
         statusBarController = StatusBarController()
+
+        // Handle URL passed as a launch argument (for development testing only)
+        if let urlString = CommandLine.arguments.dropFirst().first,
+           let url = URL(string: urlString),
+           url.scheme == "https" || url.scheme == "http" {
+            Task { await URLRouter.route(url) }
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -62,14 +69,16 @@ final class SettingsWindowController: NSWindowController {
 
     private init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
         window.title = "Sidetrack Settings"
         window.center()
-        window.contentViewController = NSHostingController(rootView: SettingsView())
+        let hostingController = NSHostingController(rootView: SettingsView())
+        hostingController.sizingOptions = .preferredContentSize
+        window.contentViewController = hostingController
         super.init(window: window)
     }
 
