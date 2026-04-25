@@ -123,11 +123,3 @@ final class DownloadManager {
         items = history
     }
 }
-
-// STUB — remove when Task 5 is complete
-final class NotificationManager {
-    static let shared = NotificationManager()
-    private init() {}
-    func sendSuccess(filename: String, localURL: URL) {}
-    func sendFailure(filename: String) {}
-}
