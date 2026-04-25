@@ -65,8 +65,3 @@ enum URLRouter {
         return http.value(forHTTPHeaderField: "Content-Type")
     }
 }
-
-// STUB — remove when Task 9 is complete
-enum BrowserWindowController {
-    static func open(_ url: URL) {}
-}
