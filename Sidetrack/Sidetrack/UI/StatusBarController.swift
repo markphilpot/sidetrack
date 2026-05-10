@@ -8,6 +8,7 @@ final class StatusBarController {
     private var animationTimer: Timer?
 
     private static let idleIconName = "MenuBarIcon"
+    private static let menuBarIconSize = NSSize(width: 20, height: 20)
     private var pulseState = false
 
     init() {
@@ -18,8 +19,7 @@ final class StatusBarController {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem.button {
-            button.image = NSImage(named: Self.idleIconName)
-                ?? NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: "Sidetrack")
+            button.image = Self.loadMenuBarIcon()
             button.image?.isTemplate = true
             button.action = #selector(togglePopover)
             button.target = self
@@ -73,8 +73,7 @@ final class StatusBarController {
         let active = DownloadManager.shared.activeCount
         guard let button = statusItem.button else { return }
 
-        let baseImage = NSImage(named: Self.idleIconName)
-            ?? NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: "Sidetrack")!
+        let baseImage = Self.loadMenuBarIcon()
 
         if active > 0 {
             pulseState.toggle()
@@ -85,6 +84,13 @@ final class StatusBarController {
             button.image = baseImage
             button.image?.isTemplate = true
         }
+    }
+
+    private static func loadMenuBarIcon() -> NSImage {
+        let image = NSImage(named: idleIconName)
+            ?? NSImage(systemSymbolName: "arrow.down.circle", accessibilityDescription: "Sidetrack")!
+        image.size = menuBarIconSize
+        return image
     }
 
     private func badgedImage(base: NSImage, count: Int, dimmed: Bool) -> NSImage {
