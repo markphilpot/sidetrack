@@ -7,14 +7,14 @@ final class NotificationManager {
     private init() {}
 
     func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
     }
 
     func sendSuccess(filename: String, localURL: URL) {
+        guard AppSettings.shared.notificationsEnabled else { return }
         let content = UNMutableNotificationContent()
         content.title = "Download Complete"
         content.body = filename
-        content.sound = .default
         content.userInfo = ["localURL": localURL.path]
 
         let category = UNNotificationCategory(
@@ -32,10 +32,10 @@ final class NotificationManager {
     }
 
     func sendFailure(filename: String) {
+        guard AppSettings.shared.notificationsEnabled else { return }
         let content = UNMutableNotificationContent()
         content.title = "Download Failed"
         content.body = filename
-        content.sound = .defaultCritical
         deliver(content, id: "failure-\(UUID().uuidString)")
     }
 

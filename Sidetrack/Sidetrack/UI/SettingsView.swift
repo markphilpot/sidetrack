@@ -31,6 +31,10 @@ struct SettingsView: View {
                         setLoginItem(enabled: newValue)
                     }
                 ))
+                Toggle("Enable Notifications", isOn: Binding(
+                    get: { settings.notificationsEnabled },
+                    set: { settings.notificationsEnabled = $0 }
+                ))
             }
         }
         .formStyle(.grouped)

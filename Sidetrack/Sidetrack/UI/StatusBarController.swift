@@ -98,8 +98,17 @@ final class StatusBarController {
         let image = NSImage(size: size)
         image.lockFocus()
 
-        let baseRect = NSRect(origin: .zero, size: size)
-        base.draw(in: baseRect, from: .zero, operation: .sourceOver, fraction: dimmed ? 0.5 : 1.0)
+        // Fill with the appropriate tint color, then use the icon as an alpha mask
+        // so the result matches the menu bar appearance (white in dark, black in light).
+        let appearance = statusItem.button?.effectiveAppearance ?? NSApp.effectiveAppearance
+        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let tint = (isDark ? NSColor.white : NSColor.black).withAlphaComponent(dimmed ? 0.5 : 1.0)
+        tint.setFill()
+        NSBezierPath(rect: NSRect(origin: .zero, size: size)).fill()
+
+        let icon = base.copy() as! NSImage
+        icon.isTemplate = false
+        icon.draw(in: NSRect(origin: .zero, size: size), from: .zero, operation: .destinationIn, fraction: 1.0)
 
         let badgeSize: CGFloat = 10
         let badgeOrigin = NSPoint(x: size.width - badgeSize, y: size.height - badgeSize)

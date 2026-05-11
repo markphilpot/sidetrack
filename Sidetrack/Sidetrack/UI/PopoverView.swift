@@ -82,19 +82,29 @@ struct PopoverView: View {
 
             Spacer()
 
-            Button("Settings…") {
+            Button("Clear") {
+                manager.clearHistory()
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 11))
+            .disabled(manager.items.filter { $0.status == .done || $0.status == .failed }.isEmpty)
+
+            Button {
                 SettingsWindowController.shared.showWindow(nil)
                 NSApp.activate(ignoringOtherApps: true)
+            } label: {
+                Image(systemName: "gear")
             }
             .buttonStyle(.plain)
-            .font(.system(size: 11))
+            .font(.system(size: 13))
 
-            Button("Quit") {
+            Button {
                 NSApp.terminate(nil)
+            } label: {
+                Image(systemName: "power")
             }
             .buttonStyle(.plain)
-            .font(.system(size: 11))
-            .foregroundStyle(.secondary)
+            .font(.system(size: 13, weight: .bold))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

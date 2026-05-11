@@ -52,4 +52,24 @@ final class URLRouterTests: XCTestCase {
     func test_isFileLikeContentType_plainText() {
         XCTAssertFalse(URLRouter.isFileLikeContentType("text/plain"))
     }
+
+    func test_contentDisposition_quotedFilename() {
+        XCTAssertEqual(URLRouter.filename(fromContentDisposition: #"attachment; filename="Some.Show.torrent""#), "Some.Show.torrent")
+    }
+
+    func test_contentDisposition_unquotedFilename() {
+        XCTAssertEqual(URLRouter.filename(fromContentDisposition: "attachment; filename=simple.torrent"), "simple.torrent")
+    }
+
+    func test_contentDisposition_rfc5987() {
+        XCTAssertEqual(URLRouter.filename(fromContentDisposition: "attachment; filename*=UTF-8''Some%20Show.torrent"), "Some Show.torrent")
+    }
+
+    func test_contentDisposition_rfc5987_preferredOverPlain() {
+        XCTAssertEqual(URLRouter.filename(fromContentDisposition: #"attachment; filename="fallback.torrent"; filename*=UTF-8''Better%20Name.torrent"#), "Better Name.torrent")
+    }
+
+    func test_contentDisposition_missingFilename() {
+        XCTAssertNil(URLRouter.filename(fromContentDisposition: "attachment"))
+    }
 }

@@ -50,6 +50,11 @@ final class AppSettings {
         set { defaults.set(newValue, forKey: Keys.startOnLogin) }
     }
 
+    var notificationsEnabled: Bool {
+        get { defaults.object(forKey: Keys.notificationsEnabled) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Keys.notificationsEnabled) }
+    }
+
     // Starts security-scoped access for the stored custom folder (call at launch)
     func startAccessingDownloadFolder() {
         _ = downloadFolder.startAccessingSecurityScopedResource()
@@ -76,5 +81,6 @@ final class AppSettings {
         static let downloadFolderBookmark = "downloadFolderBookmark"
         static let downloadFolderPath = "downloadFolderPath"
         static let startOnLogin = "startOnLogin"
+        static let notificationsEnabled = "notificationsEnabled"
     }
 }

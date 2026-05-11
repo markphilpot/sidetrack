@@ -44,6 +44,20 @@ final class DownloadManagerTests: XCTestCase {
         XCTAssertNil(manager.items.first(where: { $0.filename == "0.jpg" })) // oldest was pruned
     }
 
+    func test_startDownload_suggestedFilenameOverridesURL() {
+        let manager = freshManager()
+        let url = URL(string: "https://nyaa.si/download/123456.torrent")!
+        manager.startDownload(url: url, suggestedFilename: "Some.Show.S01E01.torrent")
+        XCTAssertEqual(manager.items[0].filename, "Some.Show.S01E01.torrent")
+    }
+
+    func test_startDownload_fallsBackToURLWhenNoSuggestion() {
+        let manager = freshManager()
+        let url = URL(string: "https://nyaa.si/download/123456.torrent")!
+        manager.startDownload(url: url)
+        XCTAssertEqual(manager.items[0].filename, "123456.torrent")
+    }
+
     func test_taskIdentifier_tracksItem() {
         let manager = freshManager()
         let url = URL(string: "https://example.com/photo.jpg")!

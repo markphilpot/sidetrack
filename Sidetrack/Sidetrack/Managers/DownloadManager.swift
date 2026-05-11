@@ -31,8 +31,8 @@ final class DownloadManager {
 
     // MARK: - Public
 
-    func startDownload(url: URL) {
-        let filename = url.lastPathComponent.isEmpty ? "download" : url.lastPathComponent
+    func startDownload(url: URL, suggestedFilename: String? = nil) {
+        let filename = suggestedFilename ?? (url.lastPathComponent.isEmpty ? "download" : url.lastPathComponent)
         let item = DownloadItem(url: url, filename: filename)
         items.insert(item, at: 0)
         let task = session.downloadTask(with: url)
@@ -88,6 +88,11 @@ final class DownloadManager {
 
     func taskIdentifier(for itemID: UUID) -> Int? {
         taskMap.first(where: { $0.value == itemID })?.key
+    }
+
+    func clearHistory() {
+        items.removeAll { $0.status == .done || $0.status == .failed }
+        persistHistory()
     }
 
     // MARK: - Active downloads computed
