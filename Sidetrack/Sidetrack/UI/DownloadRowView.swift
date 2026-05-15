@@ -41,7 +41,9 @@ struct DownloadRowView: View {
                 HStack {
                     Text(completedSizeLabel)
                     Text("·")
-                    Text(timeAgoLabel)
+                    TimelineView(.everyMinute) { _ in
+                        Text(dateTimeLabel)
+                    }
                 }
                 .font(.system(size: 10))
                 .foregroundStyle(.secondary)
@@ -102,11 +104,26 @@ struct DownloadRowView: View {
     private var estimatedTimeLabel: String? {
         nil
     }
+    
+    private var dateTimeLabel: String {
+        guard let completed = item.completedAt else { return "" }
+        let now = Date()
+        if now.timeIntervalSince(completed) > 12 * 3600 {
+            let formatter = DateFormatter()
+            formatter.dateStyle = .short
+            formatter.timeStyle = .short
+            return formatter.string(from: completed)
+        }
+        
+        return timeAgoLabel
+    }
 
     private var timeAgoLabel: String {
         guard let completed = item.completedAt else { return "" }
+        let now = Date()
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: completed, relativeTo: Date())
+        // Clamp to now so a just-completed item never appears as a future date
+        return formatter.localizedString(for: min(completed, now), relativeTo: now)
     }
 }
