@@ -40,7 +40,7 @@ Add Sparkle via Swift Package Manager:
 
 **Info.plist additions:**
 ```
-SUFeedURL = https://[domain]/appcast.xml
+SUFeedURL = https://sidetrack.timeheart.org/appcast.xml
 SUEnableAutomaticChecks = YES
 SUScheduledCheckInterval = 86400   (24 hours)
 ```
@@ -104,7 +104,7 @@ Version is read from the Xcode project's `MARKETING_VERSION` (`CFBundleShortVers
       <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <enclosure
-        url="https://[domain]/releases/Sidetrack-1.0.1.dmg"
+        url="https://sidetrack.timeheart.org/releases/Sidetrack-1.0.1.dmg"
         length="[bytes]"
         type="application/octet-stream"
         sparkle:edSignature="[base64 EdDSA signature]"

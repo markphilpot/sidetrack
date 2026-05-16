@@ -23,8 +23,8 @@ Point the production domain to Vercel:
 4. Vercel provisions a TLS certificate automatically via Let's Encrypt
 
 Once DNS propagates, verify:
-- `https://[domain]/appcast.xml` is reachable (critical — Sparkle in shipped builds points here)
-- `https://[domain]/download` resolves to the correct DMG link
+- `https://sidetrack.timeheart.org/appcast.xml` is reachable (critical — Sparkle in shipped builds points here)
+- `https://sidetrack.timeheart.org/download` resolves to the correct DMG link
 - Paddle checkout works on the production domain (Paddle requires domain allowlisting in the dashboard)
 
 **Update `Info.plist`:** Ensure `SUFeedURL` in the app points to the production domain before the first public release is built. This value is baked into the binary and cannot be changed after distribution.
