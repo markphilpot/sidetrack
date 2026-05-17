@@ -19,6 +19,7 @@ final class LicenseManagerTests: XCTestCase {
         keychain.deleteInt(key: "test.int")
         keychain.deleteInt(key: "sidetrack.trial.downloadsCompleted")
         keychain.deleteString(key: "sidetrack.license.key")
+        keychain.deleteString(key: "sidetrack.telemetry.userID")
         manager2 = nil
         super.tearDown()
     }
