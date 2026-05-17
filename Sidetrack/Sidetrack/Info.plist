@@ -10,6 +10,8 @@
 	<true/>
 	<key>SUScheduledCheckInterval</key>
 	<integer>86400</integer>
+    <key>TelemetryDeckAppID</key>
+    <string>68E8583D-2F81-4918-8811-4A475B3CD277</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

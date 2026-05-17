@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		406497D92FB820F800C61BD0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 406497D82FB820F800C61BD0 /* Sparkle */; };
+		406497E52FBA291B00C61BD0 /* TelemetryClient in Frameworks */ = {isa = PBXBuildFile; productRef = 406497E42FBA291B00C61BD0 /* TelemetryClient */; };
+		406497E72FBA291B00C61BD0 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = 406497E62FBA291B00C61BD0 /* TelemetryDeck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -57,6 +59,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				406497D92FB820F800C61BD0 /* Sparkle in Frameworks */,
+				406497E52FBA291B00C61BD0 /* TelemetryClient in Frameworks */,
+				406497E72FBA291B00C61BD0 /* TelemetryDeck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -110,6 +114,8 @@
 			name = Sidetrack;
 			packageProductDependencies = (
 				406497D82FB820F800C61BD0 /* Sparkle */,
+				406497E42FBA291B00C61BD0 /* TelemetryClient */,
+				406497E62FBA291B00C61BD0 /* TelemetryDeck */,
 			);
 			productName = Sidetrack;
 			productReference = 40EDCAE12F9D6062000167BB /* Sidetrack.app */;
@@ -168,6 +174,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				406497D72FB820F800C61BD0 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				406497E32FBA291B00C61BD0 /* XCRemoteSwiftPackageReference "SwiftClient" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 40EDCAE22F9D6062000167BB /* Products */;
@@ -546,6 +553,14 @@
 				minimumVersion = 2.9.1;
 			};
 		};
+		406497E32FBA291B00C61BD0 /* XCRemoteSwiftPackageReference "SwiftClient" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TelemetryDeck/SwiftClient";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.12.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -553,6 +568,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 406497D72FB820F800C61BD0 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		406497E42FBA291B00C61BD0 /* TelemetryClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 406497E32FBA291B00C61BD0 /* XCRemoteSwiftPackageReference "SwiftClient" */;
+			productName = TelemetryClient;
+		};
+		406497E62FBA291B00C61BD0 /* TelemetryDeck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 406497E32FBA291B00C61BD0 /* XCRemoteSwiftPackageReference "SwiftClient" */;
+			productName = TelemetryDeck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

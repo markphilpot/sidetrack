@@ -33,7 +33,7 @@ struct LicenseSheet: View {
             Text("Trial Complete")
                 .font(.headline)
 
-            Text("You've used all \(5 - manager.trialRemaining) of your 5 free downloads.\nSidetrack is a one-time purchase.")
+            Text("You've used all 5 of your free downloads.\nSidetrack is a one-time purchase.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

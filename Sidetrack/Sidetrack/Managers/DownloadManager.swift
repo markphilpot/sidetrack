@@ -13,12 +13,14 @@ final class DownloadManager {
     @ObservationIgnored private let delegate: DownloadSessionDelegate
     @ObservationIgnored private var taskMap: [Int: UUID] = [:]
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let licenseManager: LicenseManager
 
     private static let historyKey = "downloadHistory"
     private static let maxHistory = 50
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, licenseManager: LicenseManager = .shared) {
         self.defaults = defaults
+        self.licenseManager = licenseManager
         delegate = DownloadSessionDelegate()
         let config = URLSessionConfiguration.default
         session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
@@ -33,9 +35,9 @@ final class DownloadManager {
     // MARK: - Public
 
     func startDownload(url: URL, suggestedFilename: String? = nil) {
-        guard LicenseManager.shared.canStartDownload else {
+        guard licenseManager.canStartDownload else {
             TelemetryDeck.signal("trial.gateHit",
-                customUserID: LicenseManager.shared.telemetryUserID)
+                customUserID: licenseManager.telemetryUserID)
             NotificationCenter.default.post(name: .showPaywall, object: nil)
             return
         }
@@ -46,7 +48,7 @@ final class DownloadManager {
         taskMap[task.taskIdentifier] = item.id
         task.resume()
         TelemetryDeck.signal("download.started",
-            customUserID: LicenseManager.shared.telemetryUserID)
+            customUserID: licenseManager.telemetryUserID)
     }
 
     // MARK: - Delegate callbacks (called on main thread by DownloadSessionDelegate)
@@ -66,9 +68,9 @@ final class DownloadManager {
         items[idx].progress = 1.0
         items[idx].completedAt = Date()
         items[idx].localURL = localURL
-        LicenseManager.shared.recordCompletedDownload()
+        licenseManager.recordCompletedDownload()
         TelemetryDeck.signal("download.completed",
-            customUserID: LicenseManager.shared.telemetryUserID)
+            customUserID: licenseManager.telemetryUserID)
         removeTaskMapEntry(for: id)
         persistHistory()
         NotificationManager.shared.sendSuccess(filename: items[idx].filename, localURL: localURL)
@@ -79,7 +81,7 @@ final class DownloadManager {
         items[idx].status = .failed
         items[idx].errorMessage = message
         TelemetryDeck.signal("download.failed",
-            customUserID: LicenseManager.shared.telemetryUserID)
+            customUserID: licenseManager.telemetryUserID)
         removeTaskMapEntry(for: id)
         NotificationManager.shared.sendFailure(filename: items[idx].filename)
     }

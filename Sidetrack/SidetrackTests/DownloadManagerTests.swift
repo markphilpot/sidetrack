@@ -4,7 +4,12 @@ import XCTest
 final class DownloadManagerTests: XCTestCase {
 
     private func freshManager() -> DownloadManager {
-        DownloadManager(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        let isolatedKeychain = KeychainHelper(service: "com.daedafusion.Sidetrack.tests.\(UUID().uuidString)")
+        let isolatedLicense = LicenseManager(keychain: isolatedKeychain)
+        return DownloadManager(
+            defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!,
+            licenseManager: isolatedLicense
+        )
     }
 
     func test_startDownload_addsItemToList() {
