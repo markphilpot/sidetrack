@@ -2,7 +2,8 @@ name: Release
 
 on:
   push:
-    branches: [main]
+    tags:
+      - 'v*'
 
 jobs:
   release:
@@ -19,19 +20,10 @@ jobs:
       - name: Get version
         id: version
         run: |
-          VERSION=$(xcodebuild -project Sidetrack/Sidetrack.xcodeproj \
-            -scheme Sidetrack \
-            -showBuildSettings 2>/dev/null \
-            | grep "MARKETING_VERSION" | head -1 | awk '{print $3}')
+          TAG="${{ github.ref_name }}"
+          VERSION="${TAG#v}"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=v$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Check if tag exists
-        run: |
-          if git rev-parse "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
-            echo "Tag ${{ steps.version.outputs.tag }} already exists. Bump MARKETING_VERSION to release."
-            exit 1
-          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
 
       - name: Import certificate
         env:
