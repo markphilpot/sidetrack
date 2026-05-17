@@ -56,6 +56,7 @@ final class LicenseManager {
     func activate(key: String) async throws {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw LicenseError.invalidKey }
+        guard !isLicensed else { return }
 
         // Paddle Billing license verification endpoint.
         // Replace URL/body with the correct endpoint once Paddle account is set up.
@@ -63,7 +64,11 @@ final class LicenseManager {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONEncoder().encode(["license_code": trimmed])
+        do {
+            request.httpBody = try JSONEncoder().encode(["license_code": trimmed])
+        } catch {
+            throw LicenseError.invalidKey
+        }
         request.timeoutInterval = 10
 
         let (data, response): (Data, URLResponse)
