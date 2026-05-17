@@ -32,7 +32,7 @@ struct LicenseSheet: View {
             Text("Trial Complete")
                 .font(.headline)
 
-            Text("You've used your 5 free downloads.\nSidetrack is a one-time purchase.")
+            Text("You've used all \(5 - manager.trialRemaining) of your 5 free downloads.\nSidetrack is a one-time purchase.")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -105,15 +105,17 @@ struct LicenseSheet: View {
         }
     }
 
+    @MainActor
     private func activateKey() async {
         isActivating = true
         errorMessage = nil
         do {
             try await manager.activate(key: keyInput)
+            isActivating = false
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
+            isActivating = false
         }
-        isActivating = false
     }
 }
