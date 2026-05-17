@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TelemetryDeck
 
 @Observable
 final class DownloadManager {
@@ -33,6 +34,8 @@ final class DownloadManager {
 
     func startDownload(url: URL, suggestedFilename: String? = nil) {
         guard LicenseManager.shared.canStartDownload else {
+            TelemetryDeck.signal("trial.gateHit",
+                customUserID: LicenseManager.shared.telemetryUserID)
             NotificationCenter.default.post(name: .showPaywall, object: nil)
             return
         }
@@ -42,6 +45,8 @@ final class DownloadManager {
         let task = session.downloadTask(with: url)
         taskMap[task.taskIdentifier] = item.id
         task.resume()
+        TelemetryDeck.signal("download.started",
+            customUserID: LicenseManager.shared.telemetryUserID)
     }
 
     // MARK: - Delegate callbacks (called on main thread by DownloadSessionDelegate)
@@ -62,6 +67,8 @@ final class DownloadManager {
         items[idx].completedAt = Date()
         items[idx].localURL = localURL
         LicenseManager.shared.recordCompletedDownload()
+        TelemetryDeck.signal("download.completed",
+            customUserID: LicenseManager.shared.telemetryUserID)
         removeTaskMapEntry(for: id)
         persistHistory()
         NotificationManager.shared.sendSuccess(filename: items[idx].filename, localURL: localURL)
@@ -71,6 +78,8 @@ final class DownloadManager {
         guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
         items[idx].status = .failed
         items[idx].errorMessage = message
+        TelemetryDeck.signal("download.failed",
+            customUserID: LicenseManager.shared.telemetryUserID)
         removeTaskMapEntry(for: id)
         NotificationManager.shared.sendFailure(filename: items[idx].filename)
     }

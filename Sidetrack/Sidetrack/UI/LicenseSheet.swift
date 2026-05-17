@@ -1,4 +1,5 @@
 import SwiftUI
+import TelemetryDeck
 
 struct LicenseSheet: View {
     @State private var manager = LicenseManager.shared
@@ -38,6 +39,8 @@ struct LicenseSheet: View {
                 .multilineTextAlignment(.center)
 
             Button("Buy Sidetrack") {
+                TelemetryDeck.signal("paywall.buyTapped",
+                    customUserID: LicenseManager.shared.telemetryUserID)
                 NSWorkspace.shared.open(paddleCheckoutURL)
             }
             .buttonStyle(.borderedProminent)
@@ -49,6 +52,10 @@ struct LicenseSheet: View {
             .buttonStyle(.plain)
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
+        }
+        .onAppear {
+            TelemetryDeck.signal("paywall.shown",
+                customUserID: LicenseManager.shared.telemetryUserID)
         }
     }
 

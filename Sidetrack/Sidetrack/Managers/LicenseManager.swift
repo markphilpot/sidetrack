@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TelemetryDeck
 
 enum LicenseError: LocalizedError {
     case invalidKey
@@ -23,6 +24,14 @@ final class LicenseManager {
     private let trialLimit = 5
     private let trialCounterKey = "sidetrack.trial.downloadsCompleted"
     private let licenseKeyName = "sidetrack.license.key"
+    private let userIDKey = "sidetrack.telemetry.userID"
+
+    var telemetryUserID: String {
+        if let existing = keychain.getString(key: userIDKey) { return existing }
+        let new = UUID().uuidString
+        keychain.setString(new, key: userIDKey)
+        return new
+    }
 
     private(set) var isLicensed: Bool = false
 
@@ -91,9 +100,11 @@ final class LicenseManager {
         _ = data  // Response body unused; server 200 is sufficient proof.
         keychain.setString(trimmed, key: licenseKeyName)
         isLicensed = true
+        TelemetryDeck.signal("license.activated", customUserID: telemetryUserID)
     }
 
     func deactivate() {
+        TelemetryDeck.signal("license.deactivated", customUserID: telemetryUserID)
         keychain.deleteString(key: licenseKeyName)
         isLicensed = false
     }

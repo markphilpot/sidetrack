@@ -1,6 +1,7 @@
 import AppKit
 import Sparkle
 import SwiftUI
+import TelemetryDeck
 import UserNotifications
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -24,6 +25,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Set up menu bar icon
         statusBarController = StatusBarController()
+
+        // TelemetryDeck
+        if let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String {
+            let config = TelemetryDeck.Config(appID: appID)
+            TelemetryDeck.initialize(config: config)
+            TelemetryDeck.signal("app.launched",
+                customUserID: LicenseManager.shared.telemetryUserID)
+        }
 
         // Handle URL passed as a launch argument (for development testing only)
         if let urlString = CommandLine.arguments.dropFirst().first,
