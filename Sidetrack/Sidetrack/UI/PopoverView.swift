@@ -3,6 +3,7 @@ import SwiftUI
 struct PopoverView: View {
     @State private var manager = DownloadManager.shared
     @State private var settings = AppSettings.shared
+    @State private var showingLicense = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,6 +14,8 @@ struct PopoverView: View {
             footer
         }
         .frame(width: 300)
+        .sheet(isPresented: $showingLicense) { LicenseSheet() }
+        .onReceive(NotificationCenter.default.publisher(for: .showPaywall)) { _ in showingLicense = true }
     }
 
     // MARK: - Header
