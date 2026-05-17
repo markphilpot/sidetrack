@@ -8,15 +8,18 @@ struct KeychainHelper {
         self.service = service
     }
 
-    func setString(_ value: String, key: String) {
-        guard let data = value.data(using: .utf8) else { return }
+    @discardableResult
+    func setString(_ value: String, key: String) -> Bool {
+        guard let data = value.data(using: .utf8) else { return false }
         var query = baseQuery(key: key)
+        let status: OSStatus
         if SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess {
-            SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
+            status = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
         } else {
             query[kSecValueData as String] = data
-            SecItemAdd(query as CFDictionary, nil)
+            status = SecItemAdd(query as CFDictionary, nil)
         }
+        return status == errSecSuccess
     }
 
     func getString(key: String) -> String? {
@@ -29,20 +32,24 @@ struct KeychainHelper {
         return String(data: data, encoding: .utf8)
     }
 
-    func deleteString(key: String) {
-        SecItemDelete(baseQuery(key: key) as CFDictionary)
+    @discardableResult
+    func deleteString(key: String) -> Bool {
+        return SecItemDelete(baseQuery(key: key) as CFDictionary) == errSecSuccess
     }
 
-    func setInt(_ value: Int, key: String) {
+    @discardableResult
+    func setInt(_ value: Int, key: String) -> Bool {
         var int = value
         let data = Data(bytes: &int, count: MemoryLayout<Int>.size)
         var query = baseQuery(key: key)
+        let status: OSStatus
         if SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess {
-            SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
+            status = SecItemUpdate(query as CFDictionary, [kSecValueData: data] as CFDictionary)
         } else {
             query[kSecValueData as String] = data
-            SecItemAdd(query as CFDictionary, nil)
+            status = SecItemAdd(query as CFDictionary, nil)
         }
+        return status == errSecSuccess
     }
 
     func getInt(key: String) -> Int? {
@@ -56,8 +63,9 @@ struct KeychainHelper {
         return data.withUnsafeBytes { $0.load(as: Int.self) }
     }
 
-    func deleteInt(key: String) {
-        SecItemDelete(baseQuery(key: key) as CFDictionary)
+    @discardableResult
+    func deleteInt(key: String) -> Bool {
+        return SecItemDelete(baseQuery(key: key) as CFDictionary) == errSecSuccess
     }
 
     private func baseQuery(key: String) -> [String: Any] {
