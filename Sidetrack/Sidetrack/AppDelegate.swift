@@ -83,17 +83,28 @@ final class SettingsWindowController: NSWindowController {
     static let shared = SettingsWindowController()
 
     private init() {
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
-            styleMask: [.titled, .closable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "Sidetrack Settings"
+        let tabVC = NSTabViewController()
+        tabVC.tabStyle = .toolbar
+
+        func tab<V: View>(title: String, symbol: String, view: V) -> NSTabViewItem {
+            let vc = NSHostingController(rootView: view)
+            vc.sizingOptions = .preferredContentSize
+            let item = NSTabViewItem(viewController: vc)
+            item.label = title
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+            return item
+        }
+
+        tabVC.addTabViewItem(tab(title: "General", symbol: "gear", view: GeneralSettingsView()))
+        tabVC.addTabViewItem(tab(title: "License", symbol: "key", view: LicenseSettingsView()))
+        #if DEBUG
+        tabVC.addTabViewItem(tab(title: "Debug", symbol: "ladybug", view: DebugSettingsView()))
+        #endif
+
+        let window = NSWindow()
+        window.styleMask = [.titled, .closable]
+        window.contentViewController = tabVC
         window.center()
-        let hostingController = NSHostingController(rootView: SettingsView())
-        hostingController.sizingOptions = .preferredContentSize
-        window.contentViewController = hostingController
         super.init(window: window)
     }
 

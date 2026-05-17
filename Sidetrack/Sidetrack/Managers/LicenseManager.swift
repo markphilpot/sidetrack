@@ -108,4 +108,19 @@ final class LicenseManager {
         keychain.deleteString(key: licenseKeyName)
         isLicensed = false
     }
+
+#if DEBUG
+    func debugResetTrial() {
+        _ = keychain.deleteInt(key: trialCounterKey)
+    }
+
+    func debugExhaustTrial() {
+        _ = keychain.setInt(trialLimit, key: trialCounterKey)
+    }
+
+    func debugActivate(key: String = "DEBUG-0000-0000-0001") {
+        _ = keychain.setString(key, key: licenseKeyName)
+        isLicensed = true
+    }
+#endif
 }

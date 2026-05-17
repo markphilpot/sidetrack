@@ -3,14 +3,20 @@ import TelemetryDeck
 
 struct LicenseSheet: View {
     @State private var manager = LicenseManager.shared
-    @State private var showKeyEntry = false
+    @State private var showKeyEntry: Bool
     @State private var keyInput = ""
     @State private var isActivating = false
     @State private var errorMessage: String?
     @Environment(\.dismiss) private var dismiss
 
+    private let directKeyEntry: Bool
     private let paddleCheckoutURL = URL(string: "https://sidetrack.timeheart.org/pricing")!
     private let licenseRecoveryURL = URL(string: "https://sidetrack.timeheart.org/license-recovery")!
+
+    init(directKeyEntry: Bool = false) {
+        self.directKeyEntry = directKeyEntry
+        _showKeyEntry = State(initialValue: directKeyEntry)
+    }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -80,13 +86,22 @@ struct LicenseSheet: View {
             }
 
             HStack {
-                Button("Back") {
-                    showKeyEntry = false
-                    errorMessage = nil
+                if directKeyEntry {
+                    Button("Cancel") {
+                        dismiss()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                } else {
+                    Button("Back") {
+                        showKeyEntry = false
+                        errorMessage = nil
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain)
-                .font(.system(size: 11))
-                .foregroundStyle(.secondary)
 
                 Spacer()
 

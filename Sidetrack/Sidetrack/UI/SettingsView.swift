@@ -1,57 +1,10 @@
 import SwiftUI
 import ServiceManagement
 
-struct SettingsView: View {
+struct GeneralSettingsView: View {
     @State private var settings = AppSettings.shared
-    @State private var licenseManager = LicenseManager.shared
-    @State private var showingLicenseSheet = false
     @State private var showFolderError = false
     @State private var folderErrorMessage = ""
-
-    private var licenseSection: some View {
-        Section("License") {
-            if licenseManager.isLicensed {
-                HStack {
-                    Text("Status")
-                    Spacer()
-                    Text("Licensed")
-                        .foregroundStyle(.green)
-                }
-                if let key = licenseManager.storedKeyObfuscated {
-                    HStack {
-                        Text("Key")
-                        Spacer()
-                        Text(key)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Button("Deactivate License") {
-                    licenseManager.deactivate()
-                }
-                .foregroundStyle(.red)
-            } else {
-                HStack {
-                    Text("Trial")
-                    Spacer()
-                    Text("\(licenseManager.trialRemaining) downloads remaining")
-                        .foregroundStyle(.secondary)
-                }
-                HStack {
-                    Button("Buy Sidetrack") {
-                        NSWorkspace.shared.open(URL(string: "https://sidetrack.timeheart.org/pricing")!)
-                    }
-                    Spacer()
-                    Button("Enter License Key") {
-                        showingLicenseSheet = true
-                    }
-                }
-            }
-        }
-        .sheet(isPresented: $showingLicenseSheet) {
-            LicenseSheet()
-        }
-    }
 
     var body: some View {
         Form {
@@ -83,8 +36,6 @@ struct SettingsView: View {
                     set: { settings.notificationsEnabled = $0 }
                 ))
             }
-
-            licenseSection
         }
         .formStyle(.grouped)
         .frame(width: 380)
