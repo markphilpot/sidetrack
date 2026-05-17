@@ -65,4 +65,38 @@ final class LicenseManagerTests: XCTestCase {
         manager2 = LicenseManager(keychain: KeychainHelper(service: testService))
         XCTAssertEqual(manager2?.trialRemaining, 3)
     }
+
+    // MARK: - License activation
+
+    func test_activate_withValidKey_setsIsLicensed() async throws {
+        // Tests that a pre-seeded key in Keychain sets isLicensed on init.
+        let keychain2 = KeychainHelper(service: testService)
+        keychain2.setString("TEST-VALID-KEY", key: "sidetrack.license.key")
+        manager2 = LicenseManager(keychain: keychain2)
+        XCTAssertTrue(manager2!.isLicensed)
+        keychain2.deleteString(key: "sidetrack.license.key")
+    }
+
+    func test_deactivate_clearsLicense() {
+        keychain.setString("TEST-KEY", key: "sidetrack.license.key")
+        manager2 = LicenseManager(keychain: keychain)
+        manager2!.deactivate()
+        XCTAssertFalse(manager2!.isLicensed)
+        XCTAssertNil(keychain.getString(key: "sidetrack.license.key"))
+    }
+
+    func test_deactivate_doesNotResetTrialCounter() {
+        keychain.setString("TEST-KEY", key: "sidetrack.license.key")
+        keychain.setInt(3, key: "sidetrack.trial.downloadsCompleted")
+        manager2 = LicenseManager(keychain: keychain)
+        manager2!.deactivate()
+        XCTAssertEqual(keychain.getInt(key: "sidetrack.trial.downloadsCompleted"), 3)
+    }
+
+    func test_licensedManager_canAlwaysStartDownload() {
+        keychain.setString("TEST-KEY", key: "sidetrack.license.key")
+        keychain.setInt(10, key: "sidetrack.trial.downloadsCompleted")
+        manager2 = LicenseManager(keychain: keychain)
+        XCTAssertTrue(manager2!.canStartDownload)
+    }
 }
