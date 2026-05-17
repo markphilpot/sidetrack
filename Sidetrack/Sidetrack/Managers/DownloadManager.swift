@@ -32,6 +32,10 @@ final class DownloadManager {
     // MARK: - Public
 
     func startDownload(url: URL, suggestedFilename: String? = nil) {
+        guard LicenseManager.shared.canStartDownload else {
+            NotificationCenter.default.post(name: .showPaywall, object: nil)
+            return
+        }
         let filename = suggestedFilename ?? (url.lastPathComponent.isEmpty ? "download" : url.lastPathComponent)
         let item = DownloadItem(url: url, filename: filename)
         items.insert(item, at: 0)
@@ -57,6 +61,7 @@ final class DownloadManager {
         items[idx].progress = 1.0
         items[idx].completedAt = Date()
         items[idx].localURL = localURL
+        LicenseManager.shared.recordCompletedDownload()
         removeTaskMapEntry(for: id)
         persistHistory()
         NotificationManager.shared.sendSuccess(filename: items[idx].filename, localURL: localURL)
@@ -129,4 +134,8 @@ final class DownloadManager {
               let history = try? JSONDecoder().decode([DownloadItem].self, from: data) else { return }
         items = history
     }
+}
+
+extension Notification.Name {
+    static let showPaywall = Notification.Name("com.daedafusion.Sidetrack.showPaywall")
 }
