@@ -11,13 +11,14 @@ final class LicenseManagerTests: XCTestCase {
     override func setUp() {
         super.setUp()
         keychain = KeychainHelper(service: testService)
-        manager = LicenseManager(keychain: KeychainHelper(service: testService))
+        manager = LicenseManager(keychain: keychain)
     }
 
     override func tearDown() {
         keychain.deleteString(key: "test.string")
         keychain.deleteInt(key: "test.int")
         keychain.deleteInt(key: "sidetrack.trial.downloadsCompleted")
+        keychain.deleteString(key: "sidetrack.license.key")
         manager2 = nil
         super.tearDown()
     }
