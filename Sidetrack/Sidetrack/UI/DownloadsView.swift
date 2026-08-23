@@ -11,7 +11,7 @@ struct DownloadsView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 380, minHeight: 300)
+        .frame(minWidth: 380, idealWidth: 420, minHeight: 300, idealHeight: 420, maxHeight: .infinity)
     }
 
     // MARK: - Header
