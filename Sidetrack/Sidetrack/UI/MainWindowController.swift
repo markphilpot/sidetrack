@@ -21,6 +21,7 @@ final class MainWindowController: NSWindowController {
         window.center()
         super.init(window: window)
 
+        tabViewController.addTabViewItem(Self.tab(title: "Downloads", symbol: "arrow.down.circle", view: DownloadsView()))
         tabViewController.addTabViewItem(Self.tab(title: "General", symbol: "gear", view: GeneralSettingsView()))
         if FeatureFlags.licensingEnabled {
             tabViewController.addTabViewItem(Self.tab(title: "License", symbol: "key", view: LicenseSettingsView()))

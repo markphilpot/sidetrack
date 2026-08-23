@@ -1,9 +1,7 @@
 import SwiftUI
 
-struct PopoverView: View {
+struct DownloadsView: View {
     @State private var manager = DownloadManager.shared
-    @State private var settings = AppSettings.shared
-    @State private var showingLicense = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,17 +11,14 @@ struct PopoverView: View {
             Divider()
             footer
         }
-        .frame(width: 300)
-        .sheet(isPresented: $showingLicense) { LicenseSheet() }
-        .onReceive(NotificationCenter.default.publisher(for: .showPaywall)) { _ in showingLicense = true }
-        .onReceive(NotificationCenter.default.publisher(for: .quitApp)) { _ in NSApp.terminate(nil) }
+        .frame(minWidth: 380, minHeight: 300)
     }
 
     // MARK: - Header
 
     private var header: some View {
         HStack {
-            Text("Sidetrack")
+            Text("Downloads")
                 .font(.system(size: 13, weight: .semibold))
             Spacer()
             if manager.activeCount > 0 {
@@ -48,7 +43,7 @@ struct PopoverView: View {
                 Text("No downloads yet")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 80)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -62,7 +57,7 @@ struct PopoverView: View {
                     }
                     .padding(.vertical, 4)
                 }
-                .frame(maxHeight: 320)
+                .frame(maxHeight: .infinity)
             }
         }
     }
@@ -93,21 +88,13 @@ struct PopoverView: View {
             .font(.system(size: 11))
             .disabled(manager.items.filter { $0.status == .done || $0.status == .failed }.isEmpty)
 
-            Button {
-                MainWindowController.shared.show()
-            } label: {
-                Image(systemName: "gear")
-            }
-            .buttonStyle(.plain)
-            .font(.system(size: 13))
-
+            // Sidetrack has no Dock icon and no menu bar item — this is the only way out.
             Button {
                 NSApp.terminate(nil)
             } label: {
-                Image(systemName: "power")
+                Label("Quit", systemImage: "power")
+                    .font(.system(size: 11))
             }
-            .buttonStyle(.plain)
-            .font(.system(size: 13, weight: .bold))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
