@@ -6,6 +6,9 @@ final class LicenseManagerTests: XCTestCase {
     var keychain: KeychainHelper!
     var manager: LicenseManager!
     var manager2: LicenseManager?
+    var gatedManager: LicenseManager?
+    var disabledManager: LicenseManager?
+    var enabledManager: LicenseManager?
     let testService = "com.daedafusion.Sidetrack.tests.\(UUID().uuidString)"
 
     override func setUp() {
@@ -21,6 +24,9 @@ final class LicenseManagerTests: XCTestCase {
         keychain.deleteString(key: "sidetrack.license.key")
         keychain.deleteString(key: "sidetrack.telemetry.userID")
         manager2 = nil
+        gatedManager = nil
+        disabledManager = nil
+        enabledManager = nil
         super.tearDown()
     }
 
@@ -47,8 +53,8 @@ final class LicenseManagerTests: XCTestCase {
     }
 
     func test_canStartDownload_trueWhenTrialNotExhausted() {
-        let gated = LicenseManager(keychain: keychain, licensingEnabled: true)
-        XCTAssertTrue(gated.canStartDownload)
+        gatedManager = LicenseManager(keychain: keychain, licensingEnabled: true)
+        XCTAssertTrue(gatedManager!.canStartDownload)
     }
 
     func test_recordCompletedDownload_decrementsRemaining() {
@@ -57,9 +63,9 @@ final class LicenseManagerTests: XCTestCase {
     }
 
     func test_canStartDownload_falseAfterFiveDownloads() {
-        let gated = LicenseManager(keychain: keychain, licensingEnabled: true)
-        for _ in 0..<5 { gated.recordCompletedDownload() }
-        XCTAssertFalse(gated.canStartDownload)
+        gatedManager = LicenseManager(keychain: keychain, licensingEnabled: true)
+        for _ in 0..<5 { gatedManager!.recordCompletedDownload() }
+        XCTAssertFalse(gatedManager!.canStartDownload)
     }
 
     func test_trialCounter_persistsAcrossManagerInstances() {
@@ -104,16 +110,16 @@ final class LicenseManagerTests: XCTestCase {
     }
 
     func test_licensingDisabled_allowsDownloadWithExhaustedTrial() {
-        let disabled = LicenseManager(keychain: keychain, licensingEnabled: false)
-        for _ in 0..<5 { disabled.recordCompletedDownload() }
-        XCTAssertEqual(disabled.trialRemaining, 0)
-        XCTAssertTrue(disabled.canStartDownload)
+        disabledManager = LicenseManager(keychain: keychain, licensingEnabled: false)
+        for _ in 0..<5 { disabledManager!.recordCompletedDownload() }
+        XCTAssertEqual(disabledManager!.trialRemaining, 0)
+        XCTAssertTrue(disabledManager!.canStartDownload)
     }
 
     func test_licensingEnabled_blocksDownloadWithExhaustedTrial() {
-        let enabled = LicenseManager(keychain: keychain, licensingEnabled: true)
-        for _ in 0..<5 { enabled.recordCompletedDownload() }
-        XCTAssertFalse(enabled.canStartDownload)
+        enabledManager = LicenseManager(keychain: keychain, licensingEnabled: true)
+        for _ in 0..<5 { enabledManager!.recordCompletedDownload() }
+        XCTAssertFalse(enabledManager!.canStartDownload)
     }
 
     func test_defaultLicensingFlag_isDisabled() {
