@@ -8,7 +8,7 @@ enum ActivationPolicyRule {
 }
 
 /// Tracks every window the app opens and owns the activation policy.
-/// This is the only place `setActivationPolicy` is called.
+/// This is the only place `setActivationPolicy` is called in response to window presence.
 @MainActor
 final class WindowPresenceCoordinator: NSObject, NSWindowDelegate {
     static let shared = WindowPresenceCoordinator()

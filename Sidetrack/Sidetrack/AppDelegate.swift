@@ -1,6 +1,5 @@
 import AppKit
 import Sparkle
-import SwiftUI
 import TelemetryDeck
 import UserNotifications
 
@@ -10,10 +9,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updaterDelegate: nil,
         userDriverDelegate: nil
     )
-    var statusBarController: StatusBarController?
+    private var handledURLDuringLaunch = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Ensure no Dock icon (belt-and-suspenders alongside LSUIElement in Info.plist)
+        // Start invisible; WindowPresenceCoordinator flips to .regular when a window opens.
         NSApp.setActivationPolicy(.accessory)
 
         // Start accessing security-scoped custom download folder (if set)
@@ -22,9 +21,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Request notification permission
         NotificationManager.shared.requestPermission()
         UNUserNotificationCenter.current().delegate = self
-
-        // Set up menu bar icon
-        statusBarController = StatusBarController()
 
         // TelemetryDeck
         if let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String {
@@ -35,14 +31,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Handle URL passed as a launch argument (for development testing only)
-        if let urlString = CommandLine.arguments.dropFirst().first,
-           let url = URL(string: urlString),
-           url.scheme == "https" || url.scheme == "http" {
+        let urlArgument = Self.urlArgument()
+        if let url = urlArgument {
+            handledURLDuringLaunch = true
             Task { await URLRouter.route(url) }
+        }
+
+        let context = LaunchContext.classify(NSAppleEventManager.shared().currentAppleEvent,
+                                             hasURLArgument: urlArgument != nil)
+
+        // One main-queue hop: application(_:open:) may land on either side of this
+        // method, and a URL handoff must never surface the main window.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, context == .normal, !self.handledURLDuringLaunch else { return }
+            MainWindowController.shared.show()
         }
     }
 
+    /// Opening the app from Finder, /Applications, or Alfred while it is already
+    /// running sends a reopen event instead of launching a second instance.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        MainWindowController.shared.show()
+        return true
+    }
+
+    /// Sidetrack keeps running with no windows — that is the whole point.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
+        handledURLDuringLaunch = true
         for url in urls {
             Task { await URLRouter.route(url) }
         }
@@ -50,6 +69,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         AppSettings.shared.stopAccessingDownloadFolder()
+    }
+
+    private static func urlArgument() -> URL? {
+        guard let string = CommandLine.arguments.dropFirst().first,
+              let url = URL(string: string),
+              url.scheme == "https" || url.scheme == "http" else { return nil }
+        return url
     }
 }
 
