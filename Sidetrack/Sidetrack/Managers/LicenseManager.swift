@@ -21,6 +21,7 @@ final class LicenseManager {
     static let shared = LicenseManager()
 
     private let keychain: KeychainHelper
+    private let licensingEnabled: Bool
     private let trialLimit = 5
     private let trialCounterKey = "sidetrack.trial.downloadsCompleted"
     private let licenseKeyName = "sidetrack.license.key"
@@ -40,7 +41,8 @@ final class LicenseManager {
     }
 
     var canStartDownload: Bool {
-        isLicensed || trialRemaining > 0
+        guard licensingEnabled else { return true }
+        return isLicensed || trialRemaining > 0
     }
 
     var storedKeyObfuscated: String? {
@@ -51,8 +53,10 @@ final class LicenseManager {
         return "\(first)\(middle)\(last)"
     }
 
-    init(keychain: KeychainHelper = KeychainHelper()) {
+    init(keychain: KeychainHelper = KeychainHelper(),
+         licensingEnabled: Bool = FeatureFlags.licensingEnabled) {
         self.keychain = keychain
+        self.licensingEnabled = licensingEnabled
         self.isLicensed = keychain.getString(key: licenseKeyName) != nil
     }
 
