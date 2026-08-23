@@ -61,9 +61,16 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if response.actionIdentifier == "OPEN_FILE",
-           let path = response.notification.request.content.userInfo["localURL"] as? String {
-            NSWorkspace.shared.selectFile(path, inFileViewerRootedAtPath: "")
+        switch response.notification.request.content.categoryIdentifier {
+        case "DOWNLOAD_SUCCESS":
+            if response.actionIdentifier == "OPEN_FILE",
+               let path = response.notification.request.content.userInfo["localURL"] as? String {
+                NSWorkspace.shared.selectFile(path, inFileViewerRootedAtPath: "")
+            }
+        case "PAYWALL":
+            NotificationCenter.default.post(name: .showPaywall, object: nil)
+        default:
+            break
         }
         completionHandler()
     }

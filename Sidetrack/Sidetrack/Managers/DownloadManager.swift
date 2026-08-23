@@ -39,6 +39,7 @@ final class DownloadManager {
             TelemetryDeck.signal("trial.gateHit",
                 customUserID: licenseManager.telemetryUserID)
             NotificationCenter.default.post(name: .showPaywall, object: nil)
+            NotificationManager.shared.sendPaywallReached()
             return
         }
         let filename = suggestedFilename ?? (url.lastPathComponent.isEmpty ? "download" : url.lastPathComponent)
@@ -149,4 +150,5 @@ final class DownloadManager {
 
 extension Notification.Name {
     static let showPaywall = Notification.Name("com.daedafusion.Sidetrack.showPaywall")
+    static let quitApp = Notification.Name("com.daedafusion.Sidetrack.quitApp")
 }

@@ -58,6 +58,13 @@ struct LicenseSheet: View {
             .buttonStyle(.plain)
             .font(.system(size: 11))
             .foregroundStyle(.secondary)
+
+            Button("Quit") {
+                NotificationCenter.default.post(name: .quitApp, object: nil)
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
         }
         .onAppear {
             TelemetryDeck.signal("paywall.shown",

@@ -16,6 +16,7 @@ struct PopoverView: View {
         .frame(width: 300)
         .sheet(isPresented: $showingLicense) { LicenseSheet() }
         .onReceive(NotificationCenter.default.publisher(for: .showPaywall)) { _ in showingLicense = true }
+        .onReceive(NotificationCenter.default.publisher(for: .quitApp)) { _ in NSApp.terminate(nil) }
     }
 
     // MARK: - Header
