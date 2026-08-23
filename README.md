@@ -1,6 +1,6 @@
 # Sidetrack
 
-A macOS menu bar app for sideloading video content.
+A macOS background app for sideloading video content. It runs invisibly — no Dock icon, no menu bar item — and shows its window when you open it from /Applications, Finder, or a launcher.
 
 ## Release Process
 
