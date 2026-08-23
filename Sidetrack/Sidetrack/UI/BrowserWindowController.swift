@@ -10,6 +10,10 @@ final class BrowserWindowController: NSWindowController, WKNavigationDelegate {
     // Opens a URL in a new browser window. Each call creates a new independent window.
     static func open(_ url: URL) {
         let controller = BrowserWindowController(url: url)
+        if let window = controller.window {
+            // Register before showing: the window must appear with a menu bar already up.
+            WindowPresenceCoordinator.shared.register(window)
+        }
         controller.showWindow(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
