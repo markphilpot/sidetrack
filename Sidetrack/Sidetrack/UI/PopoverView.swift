@@ -94,8 +94,7 @@ struct PopoverView: View {
             .disabled(manager.items.filter { $0.status == .done || $0.status == .failed }.isEmpty)
 
             Button {
-                SettingsWindowController.shared.showWindow(nil)
-                NSApp.activate(ignoringOtherApps: true)
+                MainWindowController.shared.show()
             } label: {
                 Image(systemName: "gear")
             }

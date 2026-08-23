@@ -83,37 +83,3 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         completionHandler([.banner, .sound])
     }
 }
-
-// MARK: - Settings Window
-
-final class SettingsWindowController: NSWindowController {
-    static let shared = SettingsWindowController()
-
-    private init() {
-        let tabVC = NSTabViewController()
-        tabVC.tabStyle = .toolbar
-
-        func tab<V: View>(title: String, symbol: String, view: V) -> NSTabViewItem {
-            let vc = NSHostingController(rootView: view)
-            vc.sizingOptions = .preferredContentSize
-            let item = NSTabViewItem(viewController: vc)
-            item.label = title
-            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-            return item
-        }
-
-        tabVC.addTabViewItem(tab(title: "General", symbol: "gear", view: GeneralSettingsView()))
-        tabVC.addTabViewItem(tab(title: "License", symbol: "key", view: LicenseSettingsView()))
-        #if DEBUG
-        tabVC.addTabViewItem(tab(title: "Debug", symbol: "ladybug", view: DebugSettingsView()))
-        #endif
-
-        let window = NSWindow()
-        window.styleMask = [.titled, .closable]
-        window.contentViewController = tabVC
-        window.center()
-        super.init(window: window)
-    }
-
-    required init?(coder: NSCoder) { fatalError() }
-}
