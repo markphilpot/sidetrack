@@ -105,7 +105,7 @@ final class LicenseManagerTests: XCTestCase {
     func test_licensedManager_canAlwaysStartDownload() {
         keychain.setString("TEST-KEY", key: "sidetrack.license.key")
         keychain.setInt(10, key: "sidetrack.trial.downloadsCompleted")
-        manager2 = LicenseManager(keychain: keychain)
+        manager2 = LicenseManager(keychain: keychain, licensingEnabled: true)
         XCTAssertTrue(manager2!.canStartDownload)
     }
 
