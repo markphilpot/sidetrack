@@ -12,15 +12,6 @@ final class MainWindowController: NSWindowController {
     private init() {
         tabViewController.tabStyle = .toolbar
 
-        let window = NSWindow()
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.title = "Sidetrack"
-        window.contentViewController = tabViewController
-        window.isReleasedWhenClosed = false
-        window.setFrameAutosaveName("MainWindow")
-        window.center()
-        super.init(window: window)
-
         tabViewController.addTabViewItem(Self.tab(title: "Downloads", symbol: "arrow.down.circle", view: DownloadsView()))
         tabViewController.addTabViewItem(Self.tab(title: "General", symbol: "gear", view: GeneralSettingsView()))
         if FeatureFlags.licensingEnabled {
@@ -30,7 +21,16 @@ final class MainWindowController: NSWindowController {
         tabViewController.addTabViewItem(Self.tab(title: "Debug", symbol: "ladybug", view: DebugSettingsView()))
         #endif
 
-        WindowPresenceCoordinator.shared.register(window)
+        let window = NSWindow()
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.title = "Sidetrack"
+        window.contentViewController = tabViewController
+        window.isReleasedWhenClosed = false
+        if !window.setFrameUsingName("MainWindow") {
+            window.center()
+        }
+        window.setFrameAutosaveName("MainWindow")
+        super.init(window: window)
     }
 
     required init?(coder: NSCoder) { fatalError() }
