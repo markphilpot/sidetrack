@@ -11,8 +11,6 @@ struct DownloadsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            header
-            Divider()
             itemList
             Divider()
             footer
@@ -22,27 +20,6 @@ struct DownloadsView: View {
                minHeight: Self.minSize.height,
                idealHeight: Self.idealSize.height,
                maxHeight: .infinity)
-    }
-
-    // MARK: - Header
-
-    private var header: some View {
-        HStack {
-            Text("Downloads")
-                .font(.system(size: 13, weight: .semibold))
-            Spacer()
-            if manager.activeCount > 0 {
-                Text("\(manager.activeCount)")
-                    .font(.system(size: 11, weight: .bold))
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color.accentColor)
-                    .foregroundStyle(.white)
-                    .clipShape(Capsule())
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
     }
 
     // MARK: - Item List
