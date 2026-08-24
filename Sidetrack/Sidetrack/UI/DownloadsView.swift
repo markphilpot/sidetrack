@@ -1,6 +1,12 @@
 import SwiftUI
 
 struct DownloadsView: View {
+    /// Downloads is the tab the window is sized from — it is the content-heavy
+    /// one, and the window must not resize when the user switches tabs.
+    /// MainWindowController reads these to size the window once.
+    static let minSize = CGSize(width: 380, height: 300)
+    static let idealSize = CGSize(width: 420, height: 420)
+
     @State private var manager = DownloadManager.shared
 
     var body: some View {
@@ -11,7 +17,11 @@ struct DownloadsView: View {
             Divider()
             footer
         }
-        .frame(minWidth: 380, idealWidth: 420, minHeight: 300, idealHeight: 420, maxHeight: .infinity)
+        .frame(minWidth: Self.minSize.width,
+               idealWidth: Self.idealSize.width,
+               minHeight: Self.minSize.height,
+               idealHeight: Self.idealSize.height,
+               maxHeight: .infinity)
     }
 
     // MARK: - Header

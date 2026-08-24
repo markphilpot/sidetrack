@@ -28,6 +28,15 @@ final class MainWindowController: NSWindowController {
         window.title = "Sidetrack"
         window.contentViewController = tabViewController
         window.isReleasedWhenClosed = false
+
+        // The window owns its size; tabs never drive it (see `tab(title:symbol:view:)`),
+        // so switching tabs cannot resize the window. Downloads is the tab we size from.
+        // The minimum width is Downloads' minimum widened to fit GeneralSettingsView,
+        // whose 380pt form plus padding needs a little more room than Downloads does.
+        window.contentMinSize = NSSize(width: Self.minContentWidth,
+                                       height: DownloadsView.minSize.height)
+        window.setContentSize(NSSize(width: DownloadsView.idealSize.width,
+                                     height: DownloadsView.idealSize.height))
         if !window.setFrameUsingName("MainWindow") {
             window.center()
         }
@@ -46,9 +55,16 @@ final class MainWindowController: NSWindowController {
         showWindow(nil)
     }
 
+    /// GeneralSettingsView is a 380pt-wide form plus default padding, so it needs
+    /// slightly more width than Downloads' own 380pt minimum. Taking the larger of
+    /// the two keeps either tab from clipping at the smallest allowed window size.
+    private static let minContentWidth: CGFloat = 420
+
     private static func tab<V: View>(title: String, symbol: String, view: V) -> NSTabViewItem {
+        // Deliberately NOT `.preferredContentSize`: that makes each tab report its own
+        // ideal size, and NSTabViewController then resizes the window on every tab
+        // switch. The window sets its size once instead, in init.
         let hosting = NSHostingController(rootView: view)
-        hosting.sizingOptions = .preferredContentSize
         let item = NSTabViewItem(viewController: hosting)
         item.label = title
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
