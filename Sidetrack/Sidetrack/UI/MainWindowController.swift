@@ -18,7 +18,9 @@ final class MainWindowController: NSWindowController {
             tabViewController.addTabViewItem(Self.tab(title: "License", symbol: "key", view: LicenseSettingsView()))
         }
         #if DEBUG
-        tabViewController.addTabViewItem(Self.tab(title: "Debug", symbol: "ladybug", view: DebugSettingsView()))
+        if FeatureFlags.debugTabEnabled {
+            tabViewController.addTabViewItem(Self.tab(title: "Debug", symbol: "ladybug", view: DebugSettingsView()))
+        }
         #endif
 
         let window = NSWindow()
